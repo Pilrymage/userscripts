@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>知乎新版三栏布局 mock</title>
+<style>
+  /* 布局全部用 css-xxxx（模拟 emotion 哈希类）承载；语义类名只是 userscript 的靶子，
+     ?mode=hash 时会被剥掉，逼出脚本的选择器兜底路径。 */
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 14px/1.6 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; background: #f6f6f6; }
+  .css-header { position: sticky; top: 0; height: 56px; background: #fff; display: flex; align-items: center; gap: 20px; padding: 0 24px; border-bottom: 1px solid #eee; z-index: 10; }
+  .css-header a { color: #444; text-decoration: none; }
+  .css-search { flex: 1; max-width: 380px; background: #f6f6f6; border-radius: 8px; padding: 8px 12px; color: #999; font-size: 13px; }
+  /* 外壳：1242px 居中、带 min-width（模拟新版外壳的 min-width:1242px 特征） */
+  .css-shell { width: 1242px; min-width: 1242px; margin: 0 auto; display: flex; align-items: flex-start; gap: 16px; padding: 16px 0; }
+  .css-leftslot { flex: 0 0 176px; }
+  .css-rail { background: #fff; border-radius: 8px; padding: 8px; display: flex; flex-direction: column; }
+  .css-rail a { display: flex; gap: 8px; padding: 10px 12px; color: #333; text-decoration: none; border-radius: 6px; }
+  .css-rail a.on { background: #eef4ff; color: #056de8; }
+  .css-rail hr { margin: 4px 8px; border: none; border-top: 1px solid #f0f0f0; }
+  .css-container { flex: 0 0 920px; display: flex; align-items: flex-start; gap: 16px; }
+  .css-main { flex: 0 0 604px; display: flex; flex-direction: column; gap: 12px; }
+  .css-feed { background: #fff; border-radius: 8px; padding: 16px; }
+  .css-feed h2 { font-size: 17px; margin-bottom: 6px; }
+  .css-meta { color: #999; font-size: 13px; margin-bottom: 6px; }
+  .css-feed button { background: #eef4ff; color: #056de8; border: none; border-radius: 6px; padding: 6px 14px; }
+  .css-sidecol { flex: 0 0 300px; display: flex; flex-direction: column; gap: 16px; }
+  .css-card { background: #fff; border-radius: 8px; padding: 16px; }
+  .css-card h3 { font-size: 14px; margin-bottom: 8px; }
+  .css-card ol { padding-left: 20px; color: #333; }
+  /* 空白撑轨道节点（新版外壳右端的 filler） */
+  .css-spacer { flex: 1 1 auto; min-height: 1px; }
+  .css-float { position: fixed; right: 24px; bottom: 24px; width: 44px; height: 44px; border-radius: 50%; background: #056de8; color: #fff; display: flex; align-items: center; justify-content: center; z-index: 9; }
+</style>
+</head>
+<body>
+<header class="css-header">
+  <a href="/">知乎</a>
+  <a href="/follow">关注</a>
+  <a href="/">推荐</a>
+  <a href="/hot">热榜</a>
+  <div class="css-search">搜索你感兴趣的内容...</div>
+  <a href="/notifications">消息</a>
+  <a href="/messages">私信</a>
+  <a href="/creators">创作中心</a>
+</header>
+<div class="css-shell LayoutShell">
+  <div class="css-leftslot LeftSlot">
+    <aside class="css-rail GlobalLeftSideBar" data-za-detail-view-path-module="LeftSideBar">
+      <a class="on" href="/">首页</a>
+      <a href="/column-square">专栏</a>
+      <a href="/circle">圈子</a>
+      <hr>
+      <a href="/direct">直答</a>
+      <a href="/ai-works">AI Works</a>
+      <a href="/salt">盐言故事</a>
+      <a href="/consult">付费咨询</a>
+      <a href="/academy">知学堂</a>
+      <a href="/creators">创作</a>
+      <a href="/about">关于我们</a>
+    </aside>
+  </div>
+  <div class="css-container Topstory-container">
+    <div class="css-main Topstory-mainColumn">
+      <div class="css-feed">
+        <h2>反直觉的历史知识有哪些？</h2>
+        <div class="css-meta">赵学洁</div>
+        <p>……阅读全文</p>
+        <button>赞同 154</button>
+      </div>
+      <div class="css-feed">
+        <h2>如何评价数学家使用 GPT-6 Astra 将有限域黎曼猜想证明压缩至 6 页？</h2>
+        <div class="css-meta">pterosaur</div>
+        <button>赞同 28</button>
+      </div>
+      <div class="css-feed">
+        <h2>南京无门槛的「零元面馆」为什么招来那么多质疑与批评？</h2>
+        <div class="css-meta">李欣宜</div>
+        <button>赞同 88</button>
+      </div>
+    </div>
+    <div class="css-sidecol Topstory-sideColumn" data-za-detail-view-path-module="RightSideBar">
+      <div class="css-card Card CreatorEntrance">
+        <h3>今日阅读（播放）数</h3><p>5</p>
+        <h3>今日新增赞同数</h3><p>0</p>
+        <p>进入创作中心 ›</p>
+        <p>等你来答 ›</p>
+      </div>
+      <div class="css-card Card KfeCollection-CreateSaltCard">
+        <h3>盐言作者平台</h3>
+        <p>写好故事，赚高收益！</p>
+        <p>已有 100万+ 作者入驻</p>
+      </div>
+      <div class="css-card Card HotSearchCard">
+        <h3>大家都在搜</h3>
+        <ol>
+          <li>特朗普刚返美就发重大预告</li>
+          <li>AI 证明黎曼猜想</li>
+          <li>荷兰法院裁定比亚迪 T7 抄袭</li>
+        </ol>
+        <a href="#">换一换</a>
+      </div>
+      <div class="css-card" style="background:#c0392b;color:#fff">
+        <h3>科学脱口秀 2026</h3>
+        <p>十一月 November · 科学家集体放飞自我</p>
+      </div>
+    </div>
+  </div>
+  <div class="css-spacer"></div>
+</div>
+<div class="css-float" id="zhihu-float-btn">AI</div>
+<script>
+  // ?mode=hash：剥掉全部语义类名与 data-za 埋点，模拟知乎改版后语义选择器全失配
+  if (new URLSearchParams(location.search).get('mode') === 'hash') {
+    var BAIT = ['LayoutShell', 'LeftSlot', 'GlobalLeftSideBar', 'Topstory-container',
+      'Topstory-mainColumn', 'Topstory-sideColumn', 'Card', 'CreatorEntrance',
+      'KfeCollection-CreateSaltCard', 'HotSearchCard'];
+    document.querySelectorAll('*').forEach(function (el) {
+      var cls = (el.getAttribute('class') || '').split(/\s+/).filter(function (c) {
+        return c && BAIT.indexOf(c) < 0;
+      });
+      if (cls.length) el.setAttribute('class', cls.join(' ')); else el.removeAttribute('class');
+      el.removeAttribute('data-za-detail-view-path-module');
+    });
+  }
+</script>
+</body>
+</html>
