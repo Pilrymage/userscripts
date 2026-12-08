@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>YouTube Gemini 面板 mock</title>
+<style>
+  html, body { margin: 0; font: 14px/1.4 system-ui, sans-serif; background: #f1f1f1; }
+  ytd-app, ytd-watch-flexy { display: block; }
+  #columns { display: flex; gap: 24px; padding: 12px; align-items: flex-start; }
+  #primary { flex: 1; height: 520px; background: #222; }
+  #secondary { width: 402px; flex: none; }
+  #panels { display: block; }
+  ytd-engagement-panel-section-list-renderer,
+  yt-engagement-panel-section-list-view-model {
+    display: block;
+    width: 402px;
+    border: 1px solid #999;
+    background: #fff;
+    margin-bottom: 8px;
+  }
+  #header {
+    height: 56px; display: flex; align-items: center; gap: 8px;
+    padding: 0 8px; border-bottom: 1px solid #ddd; box-sizing: border-box;
+  }
+  #header #title-container { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #header #visibility-button { width: 40px; height: 40px; }
+  #content {
+    display: flex; flex-direction: column;
+    padding: 8px; max-height: 300px; max-width: 402px; overflow: hidden;
+  }
+  #conversation-scroll-container { max-height: 200px; overflow-y: auto; }
+  #conversation-list { display: block; max-width: 380px; }
+  #input-panel { max-height: 60px; max-width: 380px; margin-top: 8px; }
+  textarea { width: 100%; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<ytd-app>
+  <ytd-watch-flexy>
+    <div id="columns">
+      <div id="primary"></div>
+      <div id="secondary"><div id="panels"></div></div>
+    </div>
+  </ytd-watch-flexy>
+</ytd-app>
+
+<script>
+  const panels = document.getElementById('panels');
+
+  function makePanel(opts = {}) {
+    const panel = document.createElement(opts.tag || 'ytd-engagement-panel-section-list-renderer');
+    if (opts.targetId !== undefined) panel.setAttribute('target-id', opts.targetId);
+    panel.setAttribute('visibility', 'ENGAGEMENT_PANEL_VISIBILITY_EXPANDED');
+
+    const header = document.createElement(opts.headerTag || 'div');
+    header.id = 'header';
+    header.innerHTML = opts.headerTag
+      // 真实结构：标题头部是独立渲染器，关闭按钮在里面一层
+      ? '<div id="title-container">' + (opts.title || 'Ask about this video') + '</div>' +
+        '<div id="visibility-button"><button aria-label="Close">×</button></div>'
+      : '<div id="title-container">' + (opts.title || 'Ask about this video') + '</div>' +
+        '<button id="visibility-button" aria-label="Close">×</button>';
+    panel.appendChild(header);
+
+    const content = document.createElement('div');
+    content.id = 'content';
+
+    if (opts.chat !== false) {
+      const scroll = document.createElement('div');
+      scroll.id = 'conversation-scroll-container';
+      const list = document.createElement('div');
+      list.id = 'conversation-list';
+      list.innerHTML = '<p>' + '这是一段用来占位的 Gemini 回复，用来检查正文能不能撑满全屏宽度。'.repeat(3) + '</p>';
+      scroll.appendChild(list);
+      content.appendChild(scroll);
+
+      const inputPanel = document.createElement('div');
+      inputPanel.id = 'input-panel';
+      const ta = document.createElement('textarea');
+      ta.placeholder = 'Ask about this video';
+      inputPanel.appendChild(ta);
+      content.appendChild(inputPanel);
+    } else {
+      content.innerHTML = '<p>非聊天面板的内容</p>';
+    }
+
+    panel.appendChild(content);
+    panels.appendChild(panel);
+    return panel;
+  }
+
+  window.__mock = {
+    makePanel,
+    makeAiPanel(opts = {}) {
+      return makePanel(Object.assign({ targetId: 'PAyouchat', title: 'Ask about this video' }, opts));
+    },
+    makeCommentsPanel() {
+      return makePanel({ targetId: 'engagement-panel-comments-section', title: 'Comments', chat: false });
+    },
+    makeTranscriptPanel() {
+      return makePanel({ targetId: 'engagement-panel-searchable-transcript', title: 'Transcript', chat: false });
+    },
+    clear() { panels.innerHTML = ''; },
+  };
+
+  // 延迟注入，模拟 YouTube 点开 Ask 按钮后才挂载面板
+  setTimeout(() => {
+    window.__mock.makeCommentsPanel();
+    window.__mock.makeTranscriptPanel();
+    window.__mock.makeAiPanel();
+  }, 300);
+</script>
+</body>
+</html>
